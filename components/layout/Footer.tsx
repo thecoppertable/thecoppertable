@@ -8,8 +8,9 @@ import { branches, site } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
 import { Logo } from "./Header";
 
-/* Tagline in the cream band. Change freely. */
-const TAGLINE = ".";
+/* Optional big tagline in the cream band, e.g. "À table, a tavola."
+   Leave empty ("") to hide it — the band then shrinks to a small spacer for the logo badge. */
+const TAGLINE = "";
 
 /** Shows the current year. Worked out in the browser so it never goes stale. */
 function CurrentYear() {
@@ -98,13 +99,17 @@ export function Footer() {
     <>
       <Newsletter />
 
-      {/* Cream band with the big tagline */}
+      {/* Cream band: big tagline if set, otherwise just room for the logo badge */}
       <div className="bg-cream">
-        <div className="container-site flex justify-end pt-4 pb-12 sm:pb-16">
-          <p className="font-display text-4xl font-semibold text-copper-deep italic sm:text-6xl lg:text-7xl">
-            {TAGLINE}
-          </p>
-        </div>
+        {TAGLINE ? (
+          <div className="container-site flex justify-end pt-4 pb-12 sm:pb-16">
+            <p className="font-display text-4xl font-semibold text-copper-deep italic sm:text-6xl lg:text-7xl">
+              {TAGLINE}
+            </p>
+          </div>
+        ) : (
+          <div aria-hidden="true" className="h-10 sm:h-12 lg:h-14" />
+        )}
       </div>
 
       <footer className="relative bg-teal text-cream">

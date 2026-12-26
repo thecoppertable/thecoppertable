@@ -4,7 +4,7 @@ import { Locations } from "@/components/sections/Locations";
 export const metadata: Metadata = {
   title: "Our Locations",
   description:
-    "Find The Copper Table Bistro in Sharjah, Umm Al Quwain, Abu Dhabi and Ras Al Khaimah. Opening hours, directions and contact details.",
+    "Find The Copper Table Bistro in Sharjah, Umm Al Quwain and Abu Dhabi. Opening hours, directions and contact details.",
   alternates: { canonical: "/locations" },
 };
 

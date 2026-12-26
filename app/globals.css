@@ -2,18 +2,22 @@
 
 /* The Copper Table Bistro: brand colours and fonts */
 @theme inline {
-  --color-teal: #3c3c1f;          /* Primary brand green (deep olive): header, footer, dark sections */
-  --color-teal-dark: #2a2a15;     /* Darker green for depth: footer bar, cards */
-  --color-copper: #c77a4b;        /* Warm Copper: accent, borders, icons */
-  --color-copper-deep: #9c5630;   /* Copper text on light backgrounds (readable) */
-  --color-copper-light: #dda47c;  /* Light Copper: highlights on green */
-  --color-cream: #f6e9d8;         /* Champagne Cream: background */
-  --color-ivory: #fff9f0;         /* Soft Ivory: cards */
-  --color-charcoal: #26332f;      /* Charcoal Green: body text */
+  /* Palette: pure white + olive green + copper */
+  --color-teal: #3c3c1f;          /* Olive green: header, footer, dark sections */
+  --color-teal-dark: #2a2a15;     /* Deep olive: footer bar, depth */
+  --color-copper: #c77a4b;        /* Copper: accents, borders, icons, lines */
+  --color-copper-deep: #9c5630;   /* Deep copper: copper text on white (readable) */
+  --color-copper-light: #dda47c;  /* Light copper: highlights on olive */
+  --color-cream: #ffffff;         /* Pure white: page background (name kept so existing classes still work) */
+  --color-ivory: #ffffff;         /* Pure white: cards and text on olive */
+  --color-charcoal: #2a2a15;      /* Deep olive: body text */
 
-  --font-display: var(--font-cormorant), Georgia, serif;  /* Main headings */
-  --font-heading: var(--font-playfair), Georgia, serif;   /* Section headings */
-  --font-sans: var(--font-inter), system-ui, sans-serif;  /* Body + buttons */
+  /* Fonts: Troboso (main) + Inter (body) + Cormorant Garamond italic (accent) */
+  --font-display: var(--font-troboso), var(--font-inter), sans-serif;  /* Logo + main headings */
+  --font-heading: var(--font-troboso), var(--font-inter), sans-serif;  /* Section headings (h2) */
+  --font-subheading: var(--font-cormorant), Georgia, serif;            /* h3, card titles, dish names */
+  --font-accent: var(--font-cormorant), Georgia, serif;                /* Dish names, taglines, quotes */
+  --font-sans: var(--font-inter), system-ui, sans-serif;               /* Body + buttons */
 }
 
 @layer base {
@@ -21,9 +25,29 @@
     @apply bg-cream font-sans text-charcoal antialiased;
     line-height: 1.65;
   }
+  /* Troboso is a tall, condensed, capitals-only display font:
+     use it big and uppercase, never for small text */
   h1,
-  h2,
+  h2 {
+    @apply font-heading uppercase;
+    font-weight: 400;          /* Troboso is already heavy; avoid faux bold */
+    font-style: normal;        /* Troboso has no italic: keep it upright */
+    font-synthesis: none;      /* stop the browser faking italic or bold */
+    letter-spacing: 0.04em;    /* a little air between condensed letters */
+    line-height: 1;
+    text-wrap: balance;
+  }
+  h1 {
+    @apply text-6xl sm:text-7xl lg:text-8xl;
+  }
+  h2 {
+    @apply text-4xl sm:text-5xl lg:text-6xl;
+  }
+
+  /* Smaller headings use the soft serif for contrast and readability */
   h3 {
+    @apply font-subheading text-2xl font-semibold italic sm:text-3xl;
+    line-height: 1.2;
     text-wrap: balance;
   }
   :focus-visible {
@@ -64,5 +88,18 @@
   .eyebrow-lines::after {
     content: "";
     @apply h-px w-10 bg-copper sm:w-24;
+  }
+
+  /* Any element using the brand font stays upright, even with an old "italic" class */
+  .font-display,
+  .font-heading {
+    font-style: normal !important;
+    font-synthesis: none;
+  }
+
+  /* Accent text: dish names, taglines, testimonials (Cormorant runs small, so scale it up) */
+  .accent {
+    @apply font-accent font-medium italic;
+    font-size: 1.15em;
   }
 }

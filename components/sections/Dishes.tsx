@@ -30,21 +30,21 @@ const favourites = [
   },
 ];
 
-/** "Our Guest Favourites": four signature dishes on deep teal. */
+/** "Our Guest Favourites": four signature dishes on white, with olive text and copper accents. */
 export function Dishes() {
   return (
-    <section aria-labelledby="favourites-title" className="bg-teal py-16 sm:py-20">
+    <section aria-labelledby="favourites-title" className="bg-white py-16 sm:py-20">
       <div className="container-site">
         {/* Heading */}
         <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
-          <p className="eyebrow eyebrow-lines text-copper-light">A Taste to Remember</p>
+          <p className="eyebrow eyebrow-lines text-copper-deep">A Taste to Remember</p>
           <h2
             id="favourites-title"
-            className="mt-4 font-display text-4xl leading-tight font-medium text-ivory sm:text-5xl lg:text-6xl"
+            className="mt-4 font-display text-4xl leading-tight text-teal sm:text-5xl lg:text-6xl"
           >
-            Our Guest <span className="text-copper-light italic">Favourites</span>
+            Our Guest <span className="text-copper">Favourites</span>
           </h2>
-          <p className="mt-3 font-display text-xl text-cream/85 sm:text-2xl">
+          <p className="mt-3 font-accent text-xl text-charcoal/75 italic sm:text-2xl">
             Discover the dishes that bring everyone back to the table.
           </p>
         </div>
@@ -54,9 +54,9 @@ export function Dishes() {
           {favourites.map((dish) => (
             <li
               key={dish.slug}
-              className="group flex flex-col overflow-hidden rounded-md border border-copper/25 bg-teal-dark transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-copper/60"
+              className="group flex flex-col overflow-hidden rounded-md border border-copper/25 bg-white shadow-[0_10px_24px_-16px_rgba(60,60,31,0.45)] transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-copper/60 hover:shadow-[0_18px_32px_-18px_rgba(60,60,31,0.55)]"
             >
-              {/* Photo, fading into the card */}
+              {/* Photo */}
               <div className="relative aspect-[4/3] overflow-hidden">
                 <Image
                   src={dish.image}
@@ -65,20 +65,16 @@ export function Dishes() {
                   sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-teal-dark to-transparent"
-                />
               </div>
 
               {/* Text */}
-              <div className="flex flex-1 flex-col items-center px-5 pt-3 pb-7 text-center">
-                <h3 className="font-display text-2xl text-ivory">{dish.name}</h3>
+              <div className="flex flex-1 flex-col items-center px-5 pt-5 pb-7 text-center">
+                <h3 className="font-subheading text-2xl font-semibold text-teal italic">{dish.name}</h3>
                 <span aria-hidden="true" className="my-3 h-px w-12 bg-copper/70" />
-                <p className="font-display text-lg text-cream/85">{dish.blurb}</p>
+                <p className="font-accent text-lg text-charcoal/75 italic">{dish.blurb}</p>
                 <Link
                   href={`/menu#${dish.slug}`}
-                  className="mt-5 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.2em] text-copper-light uppercase transition-colors hover:text-ivory"
+                  className="mt-5 inline-flex items-center gap-2 text-xs font-semibold tracking-[0.2em] text-copper-deep uppercase transition-colors hover:text-teal"
                   aria-label={`Explore dish: ${dish.name}`}
                 >
                   Explore dish <ArrowRightIcon size={16} />
@@ -90,14 +86,14 @@ export function Dishes() {
 
         {/* Full menu button between lines */}
         <div className="mt-12 flex items-center gap-6">
-          <span aria-hidden="true" className="h-px flex-1 bg-copper/50" />
+          <span aria-hidden="true" className="h-px flex-1 bg-copper/40" />
           <Link
             href="/menu"
-            className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-copper px-7 py-3 text-xs font-semibold tracking-[0.2em] text-copper-light uppercase transition-colors hover:bg-copper hover:text-teal sm:text-sm"
+            className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-copper px-7 py-3 text-xs font-semibold tracking-[0.2em] text-copper-deep uppercase transition-colors hover:bg-copper hover:text-white sm:text-sm"
           >
             Explore full menu <ArrowRightIcon size={16} />
           </Link>
-          <span aria-hidden="true" className="h-px flex-1 bg-copper/50" />
+          <span aria-hidden="true" className="h-px flex-1 bg-copper/40" />
         </div>
       </div>
     </section>

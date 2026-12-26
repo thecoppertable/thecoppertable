@@ -13,7 +13,7 @@ type Props = {
   cta?: { href: string; label: string };
 };
 
-/** About section on deep green: arch photo on mobile, curved-edge photo beside the story on desktop. */
+/** About section on deep green: compact arch photo on mobile, curved-edge photo beside the story on desktop. */
 export function About({ headingLevel = "h2", cta = { href: "/about", label: "Our story" } }: Props) {
   const Heading = headingLevel;
 
@@ -42,21 +42,15 @@ export function About({ headingLevel = "h2", cta = { href: "/about", label: "Our
               <span className="block pb-1 text-copper-light italic">France &amp; Italy</span>
             </Heading>
 
-            {/* Mobile/tablet photo: an arch, like a bistro window, with a fine copper outline */}
-            <div className="relative mx-auto mt-9 w-full max-w-sm lg:hidden">
-              <div aria-hidden="true" className="absolute -inset-2 rounded-t-full border border-copper/50" />
-              <div className="relative aspect-[4/5] overflow-hidden rounded-t-full">
-                <Image
-                  src={ABOUT_IMAGE}
-                  alt={ABOUT_ALT}
-                  fill
-                  sizes="(min-width: 640px) 384px, 90vw"
-                  className="object-cover"
-                />
+            {/* Mobile/tablet photo: a compact arch, like a bistro window, with a fine copper outline */}
+            <div className="relative mx-auto mt-8 w-[65%] max-w-[260px] lg:hidden">
+              <div aria-hidden="true" className="absolute -inset-1.5 rounded-t-full border border-copper/50" />
+              <div className="relative aspect-[3/4] overflow-hidden rounded-t-full">
+                <Image src={ABOUT_IMAGE} alt={ABOUT_ALT} fill sizes="260px" className="object-cover" />
               </div>
             </div>
 
-            <div className="mt-9 space-y-4 text-[0.95rem] leading-relaxed text-cream/90 lg:mt-5 lg:text-lg">
+            <div className="mt-8 space-y-4 text-[0.95rem] leading-relaxed text-cream/90 lg:mt-5 lg:text-lg">
               <p>
                 The Copper Table Bistro brings the charm of a traditional French-Italian bistro to the UAE — a place
                 where timeless recipes, quality ingredients and warm hospitality come together.

@@ -31,17 +31,37 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/** Chat bubble for the WhatsApp link */
+function ChatIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path d="M4 20l1.3-3.9A8 8 0 1 1 8.2 18.9z" />
+    </svg>
+  );
+}
+
 /** Small card for Address / Hours / Contact */
 function InfoCard({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-copper/25 bg-ivory p-5">
+    <div className="rounded-xl border border-copper/25 bg-ivory p-5 lg:p-7">
       <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal text-copper-light">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal text-copper-light">
           {icon}
         </span>
-        <h2 className="text-xs font-semibold tracking-[0.2em] text-copper-deep uppercase">{label}</h2>
+        <h2 className="text-sm font-semibold tracking-[0.15em] text-copper-deep lg:text-base uppercase">{label}</h2>
       </div>
-      <div className="mt-3 text-[0.95rem] leading-relaxed text-charcoal/85">{children}</div>
+      <div className="mt-4 text-base leading-relaxed text-charcoal/85 lg:text-lg">{children}</div>
     </div>
   );
 }
@@ -100,10 +120,10 @@ export default async function BranchPage({ params }: Props) {
           <ArrowRightIcon size={14} className="rotate-180" /> All locations
         </Link>
 
-        <div className="mt-4 flex flex-col gap-5 sm:mt-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mt-4 flex flex-col gap-5 sm:mt-6 sm:gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="eyebrow text-copper-deep">The Copper Table Bistro</p>
-            <h1 className="mt-2 font-display text-4xl leading-none font-medium text-teal sm:text-6xl">{branch.emirate}</h1>
+            <h1 className="mt-2 font-display text-4xl leading-none font-medium text-teal sm:text-6xl lg:text-7xl">{branch.emirate}</h1>
             {place && <p className="mt-2 font-display text-lg text-charcoal/80 italic sm:text-xl">{place}</p>}
           </div>
 
@@ -121,7 +141,7 @@ export default async function BranchPage({ params }: Props) {
 
       {/* ---------- Photo ---------- */}
       <div className="container-site mt-6 sm:mt-8">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-copper/30 bg-teal sm:aspect-[21/9]">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-copper/30 bg-teal sm:aspect-video lg:aspect-[21/9]">
           {branch.image ? (
             <Image
               src={branch.image}
@@ -141,18 +161,18 @@ export default async function BranchPage({ params }: Props) {
 
       {/* ---------- Info cards ---------- */}
       <section aria-label="Branch details" className="container-site mt-6 grid gap-4 sm:mt-8 sm:grid-cols-3 sm:gap-5">
-        <InfoCard icon={<PinIcon size={18} />} label="Address">
+        <InfoCard icon={<PinIcon size={20} />} label="Address">
           <p>{branch.address || place || branch.emirate}</p>
           <a href={directions} target="_blank" rel="noopener noreferrer" className={`mt-2 ${textLink}`}>
             Get directions <ArrowRightIcon size={14} />
           </a>
         </InfoCard>
 
-        <InfoCard icon={<CalendarIcon size={18} />} label="Opening hours">
+        <InfoCard icon={<CalendarIcon size={20} />} label="Opening hours">
           {hours.length > 0 ? (
             <dl className="space-y-1.5">
               {hours.map((h) => (
-                <div key={`${h.days}-${h.time}`} className="flex justify-between gap-4">
+                <div key={`${h.days}-${h.time}`} className="flex flex-wrap justify-between gap-x-4">
                   <dt>{h.days}</dt>
                   <dd className="font-medium whitespace-nowrap text-teal">{h.time}</dd>
                 </div>
@@ -163,19 +183,21 @@ export default async function BranchPage({ params }: Props) {
           )}
         </InfoCard>
 
-        <InfoCard icon={<PhoneIcon size={18} />} label="Contact">
-          <a href={tel} className={textLink}>
-            {phone}
-          </a>
-          <a href={bookingLink} target="_blank" rel="noopener noreferrer" className={`mt-1.5 block ${textLink}`}>
-            Message us on WhatsApp
-          </a>
+        <InfoCard icon={<PhoneIcon size={20} />} label="Contact">
+          <div className="flex flex-col items-start gap-2">
+            <a href={tel} className={`whitespace-nowrap ${textLink}`}>
+              <PhoneIcon size={18} /> {phone}
+            </a>
+            <a href={bookingLink} target="_blank" rel="noopener noreferrer" className={textLink}>
+              <ChatIcon /> WhatsApp us
+            </a>
+          </div>
         </InfoCard>
       </section>
 
       {/* ---------- Map ---------- */}
       <section aria-label={`Map of the ${branch.emirate} branch`} className="container-site mt-6 sm:mt-8">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-copper/30 bg-teal-dark sm:aspect-[21/9]">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-copper/30 bg-teal-dark sm:aspect-video lg:aspect-[21/9]">
           <iframe
             title={`Map of The Copper Table Bistro, ${branch.emirate}`}
             src={mapEmbedUrl(branch.mapQuery)}
@@ -197,21 +219,23 @@ export default async function BranchPage({ params }: Props) {
               <li key={b.slug}>
                 <Link
                   href={`/locations/${b.slug}`}
-                  className="group flex items-center gap-4 rounded-xl border border-copper/25 bg-ivory p-3 transition-colors hover:border-copper"
+                  className="group flex h-full items-center gap-4 overflow-hidden rounded-xl border border-copper/25 bg-ivory p-3 transition-colors hover:border-copper sm:flex-col sm:items-stretch sm:gap-0 sm:p-0"
                 >
-                  <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-teal">
-                    {b.image && <Image src={b.image} alt="" fill sizes="64px" className="object-cover" />}
+                  <span className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-teal sm:aspect-[4/3] sm:h-auto sm:w-full sm:rounded-none">
+                    {b.image && <Image src={b.image} alt="" fill sizes="(min-width: 1280px) 400px, (min-width: 640px) 33vw, 96px" className="object-cover" />}
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-display text-xl leading-tight text-teal">{b.emirate}</span>
-                    <span className="block truncate text-sm text-charcoal/70 italic">
-                      {[b.venue, b.area].filter(Boolean).join(", ")}
+                  <span className="flex min-w-0 flex-1 items-center justify-between gap-3 sm:p-5">
+                    <span className="min-w-0">
+                      <span className="block font-display text-xl leading-tight text-teal lg:text-2xl">{b.emirate}</span>
+                      <span className="mt-1 block text-sm text-charcoal/70 italic lg:text-base">
+                        {[b.venue, b.area].filter(Boolean).join(", ")}
+                      </span>
                     </span>
+                    <ArrowRightIcon
+                      size={18}
+                      className="shrink-0 text-copper-deep transition-transform group-hover:translate-x-1"
+                    />
                   </span>
-                  <ArrowRightIcon
-                    size={18}
-                    className="shrink-0 text-copper-deep transition-transform group-hover:translate-x-1"
-                  />
                 </Link>
               </li>
             ))}

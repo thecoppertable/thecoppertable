@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/Button";
 import { CalendarIcon, CloseIcon, MenuIcon, PhoneIcon, PinIcon } from "@/components/ui/Icons";
 import { cn, navLinks, site } from "@/lib/utils";
 import { Navigation } from "./Navigation";
@@ -14,8 +15,8 @@ import { Navigation } from "./Navigation";
    real size (Finder → Get Info → Dimensions) so it never stretches.
 ------------------------------------------------------------------- */
 const LOGO_SRC = "/logo.png";
-const LOGO_WIDTH = 500;
-const LOGO_HEIGHT = 520;
+const LOGO_WIDTH = 1080;
+const LOGO_HEIGHT = 1080;
 
 /** Brand logo. Height is set per screen size; width adjusts automatically. */
 export function Logo({ className = "h-11 sm:h-12 lg:h-[68px]" }: { className?: string }) {
@@ -40,16 +41,17 @@ export function Header() {
   // Close the mobile menu when the page changes
   useEffect(() => setOpen(false), [pathname]);
 
-  // Homepage: transparent header while the hero video fills the screen
+  // Homepage: transparent header while it sits on top of the hero video.
+  // Works for any hero height: stays transparent until the hero's bottom edge passes under the header.
   useEffect(() => {
     if (!isHome) {
       setOverHero(false);
       return;
     }
+    const HEADER_HEIGHT = 96;
     const onScroll = () => {
       const hero = document.getElementById("hero");
-      const limit = hero ? hero.offsetHeight - window.innerHeight : 0;
-      setOverHero(window.scrollY < limit);
+      setOverHero(hero ? hero.getBoundingClientRect().bottom > HEADER_HEIGHT : false);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -87,8 +89,8 @@ export function Header() {
         className={cn(
           "sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300",
           solid
-            ? "border-copper/20 bg-teal shadow-[0_6px_20px_-12px_rgba(0,0,0,0.5)]"
-            : "border-transparent bg-transparent",
+            ? "border-copper/30 bg-teal"
+            : "border-transparent bg-linear-to-b from-black/45 to-transparent bg-no-repeat",
         )}
       >
         <a
@@ -99,14 +101,25 @@ export function Header() {
         </a>
 
         <nav aria-label="Main" className="container-site flex h-16 items-center justify-between gap-8 lg:h-20">
-          {/* Logo */}
-          <Link href="/" aria-label={`${site.name}, home`} className="flex shrink-0 items-center py-2">
-            <Logo />
+          {/* Logo. The PNG has empty space around it, so it fills the bar and the
+              negative margin lines its visible edge up with the page content. */}
+          <Link href="/" aria-label={`${site.name}, home`} className="flex shrink-0 items-center">
+            <Logo
+              className={cn(
+                "transition-[height,margin] duration-300",
+                solid ? "-ml-2.5 h-16 lg:-ml-3 lg:h-20" : "-ml-2 h-14 lg:-ml-2.5 lg:h-[68px]",
+              )}
+            />
           </Link>
 
           {/* Desktop menu */}
-          <div className="hidden lg:block">
+          <div className="hidden items-center gap-10 lg:flex">
             <Navigation />
+            <div className="hidden shrink-0 xl:block">
+              <Button href="/reservation" icon={<CalendarIcon size={18} />}>
+                Reserve a table
+              </Button>
+            </div>
           </div>
 
           {/* Mobile menu button */}

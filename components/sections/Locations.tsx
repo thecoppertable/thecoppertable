@@ -4,10 +4,6 @@ import { AutoCarousel } from "@/components/ui/AutoCarousel";
 import { ArrowRightIcon, PinIcon } from "@/components/ui/Icons";
 import { getBranches } from "@/sanity/queries";
 
-/* Faint paper grain for the section background (tiny inline SVG, no extra file) */
-const paperGrain =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E\")";
-
 /* Soft shadow behind the words only, so text stays readable without tinting the photo */
 const textShadow = "[text-shadow:0_2px_14px_rgba(0,0,0,0.8)]";
 
@@ -48,27 +44,23 @@ function Waves({ className = "" }: { className?: string }) {
 /** "Our Locations": photo cards for each branch (managed in Sanity). Use headingLevel="h1" on the Locations page. */
 export async function Locations({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }) {
   const Heading = headingLevel;
-  const branches = await getBranches();
+  /* Ras Al Khaimah is hidden. Best long-term: unpublish it in Sanity, then this filter can go. */
+  const branches = (await getBranches()).filter(
+    (b) => !/ras\s*al\s*khaimah/i.test(b.emirate ?? ""),
+  );
 
   return (
     <section
       id="locations"
       aria-labelledby="locations-title"
-      className="relative scroll-mt-16 overflow-hidden bg-[#ecdcc0] py-12 sm:py-16 lg:scroll-mt-20"
-      style={{ backgroundImage: paperGrain }}
+      className="relative scroll-mt-16 overflow-hidden bg-white py-12 sm:py-16 lg:scroll-mt-20"
     >
-      {/* Soft darker edges, like old paper */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(120,70,35,0.15)_100%)]"
-      />
-
       <div className="container-site relative">
         {/* Heading */}
         <div className="mb-8 text-center sm:mb-12">
           <Heading
             id="locations-title"
-            className="eyebrow-lines font-display text-xl font-semibold tracking-[0.25em] text-teal uppercase sm:text-3xl"
+            className="eyebrow-lines font-display text-2xl tracking-[0.25em] text-teal uppercase sm:text-3xl"
           >
             Our Locations
           </Heading>
@@ -78,68 +70,59 @@ export async function Locations({ headingLevel = "h2" }: { headingLevel?: "h1" |
         {/* Branch cards: auto-sliding row on phones, grid on tablet/desktop */}
         <AutoCarousel
           label="Our branches"
-          className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden"
+          className="-mx-5 flex max-w-5xl snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] sm:mx-auto sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden"
         >
           {branches.map((b) => {
             const place = [b.venue, b.area].filter(Boolean).join(", ");
             return (
-              <li key={b.slug} className="w-[65%] shrink-0 snap-start sm:w-auto">
+              <li key={b.slug} className="w-[60%] shrink-0 snap-start sm:w-auto">
                 {/* The whole card is one link; presses in slightly when tapped */}
                 <Link
                   href={`/locations/${b.slug}`}
                   aria-label={`View the ${b.emirate} branch${place ? `, ${place}` : ""}`}
                   className="group relative block overflow-hidden rounded-xl border border-copper/40 bg-teal shadow-[0_14px_28px_-16px_rgba(40,30,10,0.6)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_26px_44px_-18px_rgba(40,30,10,0.7)] focus-visible:ring-2 focus-visible:ring-copper focus-visible:outline-none active:translate-y-0 active:scale-[0.98] sm:rounded-2xl"
                 >
-                  <div className="relative aspect-[3/4] sm:aspect-[2/3]">
-                    {/* Photo (natural colours, no tint) */}
+                  <div className="relative aspect-[4/5]">
+                    {/* Photo (natural colours; only the bottom gets a soft fade) */}
                     {b.image && (
                       <Image
                         src={b.image}
                         alt=""
                         fill
-                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 65vw"
+                        sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 65vw"
                         className="object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                     )}
 
-                    {/* Brand at the top */}
+                    {/* Soft dark fade at the bottom only, so the name and address stay readable on any photo */}
                     <div
                       aria-hidden="true"
-                      className={`absolute inset-x-0 top-4 flex flex-col items-center px-3 text-center sm:top-6 sm:px-4 ${textShadow}`}
-                    >
-                      <p className="flex w-full items-center justify-center gap-2 font-display text-[0.65rem] font-semibold tracking-[0.16em] text-ivory uppercase sm:gap-3 sm:text-[0.8rem] sm:tracking-[0.18em]">
-                        <span className="h-px max-w-6 flex-1 bg-copper-light sm:max-w-8" />
-                        The Copper Table
-                        <span className="h-px max-w-6 flex-1 bg-copper-light sm:max-w-8" />
-                      </p>
-                      <p className="mt-1 text-[0.5rem] font-semibold tracking-[0.5em] text-copper-light uppercase sm:mt-1.5 sm:text-[0.6rem]">
-                        Bistro
-                      </p>
-                    </div>
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-black/75 via-black/35 to-transparent"
+                    />
 
                     {/* Details at the bottom */}
                     <div
-                      className={`absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-5 text-center sm:px-5 sm:pb-8 ${textShadow}`}
+                      className={`absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-4 text-center sm:px-4 sm:pb-5 ${textShadow}`}
                     >
                       <div aria-hidden="true" className="flex w-full items-center gap-2 text-copper-light sm:gap-3">
                         <span className="h-px flex-1 bg-copper-light/70" />
-                        <PinIcon size={20} />
+                        <PinIcon size={16} />
                         <span className="h-px flex-1 bg-copper-light/70" />
                       </div>
 
-                      <h3 className="mt-2 font-display text-2xl leading-tight font-semibold text-ivory sm:mt-3 sm:text-3xl xl:text-4xl">
+                      <h3 className="mt-2 font-display text-2xl leading-tight tracking-wide text-ivory uppercase sm:mt-2 sm:text-3xl">
                         {b.emirate}
                       </h3>
                       {place && (
-                        <p className="mt-0.5 font-display text-sm text-ivory italic sm:mt-1 sm:text-lg">{place}</p>
+                        <p className="mt-0.5 font-accent text-base text-ivory italic sm:text-lg">{place}</p>
                       )}
 
                       {/* Looks like a button; the whole card is the link */}
                       <span
                         aria-hidden="true"
-                        className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full border border-copper-light bg-black/25 px-4 py-2 text-[0.65rem] font-medium tracking-[0.18em] text-ivory uppercase backdrop-blur-sm transition-colors group-hover:border-copper group-hover:bg-copper group-hover:text-teal group-active:bg-copper group-active:text-teal sm:mt-5 sm:min-h-11 sm:gap-2.5 sm:px-6 sm:py-2.5 sm:text-xs sm:tracking-[0.2em]"
+                        className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-full border border-copper-light bg-black/25 px-4 py-1.5 text-[0.6rem] font-medium tracking-[0.18em] text-ivory uppercase backdrop-blur-sm transition-colors group-hover:border-copper-light group-hover:bg-copper-light group-hover:text-teal group-active:bg-copper-light group-active:text-teal sm:mt-4 sm:min-h-10 sm:px-5 sm:py-2 sm:text-[0.7rem] sm:tracking-[0.2em]"
                       >
-                        View location <ArrowRightIcon size={14} />
+                        View location <ArrowRightIcon size={12} />
                       </span>
                     </div>
 
@@ -154,7 +137,7 @@ export async function Locations({ headingLevel = "h2" }: { headingLevel?: "h1" |
         </AutoCarousel>
 
         {/* Swipe hint (phones only) */}
-        <p className="mt-3 text-center text-[0.65rem] tracking-[0.25em] text-teal/70 uppercase sm:hidden">
+        <p className="mt-3 text-center text-xs tracking-[0.25em] text-teal uppercase sm:hidden">
           Swipe to see all branches →
         </p>
       </div>

@@ -8,13 +8,17 @@ type Variant = "solid" | "outline" | "outline-light";
 const base =
   "inline-flex min-h-11 items-center justify-center gap-2.5 rounded-full px-6 py-3 text-sm font-medium tracking-[0.12em] uppercase transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60";
 
+/* Every text/background pair below passes WCAG AA (4.5:1) for small text:
+   teal on copper-light 5.2 · teal on #d8996d 4.7 · ivory on copper-deep 5.3 · copper-light on teal 5.2
+   Plain `copper` (#c77a4b) is kept for borders only — text on it fails contrast. */
 const variants: Record<Variant, string> = {
   // Copper pill, dark text (e.g. "Explore our menu", "Subscribe")
-  solid: "bg-linear-to-r from-copper-light to-copper text-teal hover:from-copper hover:to-copper-deep hover:text-ivory",
+  solid:
+    "bg-linear-to-r from-copper-light to-[#d8996d] text-teal hover:from-copper-deep hover:to-copper-deep hover:text-ivory",
   // Copper outline on light backgrounds (e.g. "View location", "Our story")
-  outline: "border border-copper text-teal hover:bg-copper hover:text-teal",
+  outline: "border border-copper text-teal hover:border-copper-deep hover:bg-copper-deep hover:text-ivory",
   // Copper outline on teal backgrounds (e.g. "Reserve a table" in the header)
-  "outline-light": "border border-copper text-copper-light hover:bg-copper hover:text-teal",
+  "outline-light": "border border-copper text-copper-light hover:border-copper-light hover:bg-copper-light hover:text-teal",
 };
 
 type Props = {
