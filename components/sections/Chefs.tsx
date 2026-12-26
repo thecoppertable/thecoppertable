@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +59,92 @@ function ChefPhoto({ src, name, sizes, alt = "" }: { src: string; name: string; 
   return <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" onError={() => setFailed(true)} />;
 }
 
-/** "Meet the Chefs": sticky photo card + scrolling profiles on desktop, swipeable cards on mobile. */
+/* Mobile: how far you swipe up to move the cards (higher = slower) */
+const SWIPE_LENGTH = 1.6;
+/* Mobile: short pause on the last chef before the page carries on, in pixels */
+const END_PAUSE = 120;
+
+/** Mobile/tablet: the screen sticks while you swipe up, and the chef cards move left. A sideways swipe works too. */
+function StickySwipe({ children }: { children: ReactNode }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const stage = stageRef.current;
+    const list = listRef.current;
+    if (!track || !stage || !list) return;
+
+    let distance = 0; // how far the cards can move left
+    let stickyTop = 0;
+
+    // Move the cards to match how far the page has scrolled
+    const update = () => {
+      if (distance <= 0) return;
+      const scrolled = stickyTop - track.getBoundingClientRect().top;
+      list.scrollLeft = Math.min(1, Math.max(0, scrolled / (distance * SWIPE_LENGTH))) * distance;
+    };
+    const setup = () => {
+      distance = list.scrollWidth - list.clientWidth; // 0 on desktop, where this block is hidden
+      stickyTop = parseFloat(getComputedStyle(stage).top) || 0;
+      track.style.height = distance > 0 ? `${stage.offsetHeight + distance * SWIPE_LENGTH + END_PAUSE}px` : "";
+      update();
+    };
+
+    // Sideways swipe: scroll the page by the same amount, so both stay in step
+    let lastX: number | null = null;
+    const onDown = (e: PointerEvent) => {
+      lastX = e.pointerType === "touch" && distance > 0 ? e.clientX : null;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (lastX === null) return;
+      const start = track.getBoundingClientRect().top + window.scrollY - stickyTop;
+      const next = window.scrollY + (lastX - e.clientX) * SWIPE_LENGTH;
+      lastX = e.clientX;
+      window.scrollTo({ top: Math.min(start + distance * SWIPE_LENGTH, Math.max(start, next)), behavior: "instant" });
+    };
+    const onUp = () => {
+      lastX = null;
+    };
+
+    setup();
+    const resize = new ResizeObserver(setup);
+    resize.observe(stage);
+    resize.observe(list);
+    window.addEventListener("scroll", update, { passive: true });
+    list.addEventListener("pointerdown", onDown);
+    list.addEventListener("pointermove", onMove);
+    list.addEventListener("pointerup", onUp);
+    list.addEventListener("pointercancel", onUp);
+    return () => {
+      resize.disconnect();
+      window.removeEventListener("scroll", update);
+      list.removeEventListener("pointerdown", onDown);
+      list.removeEventListener("pointermove", onMove);
+      list.removeEventListener("pointerup", onUp);
+      list.removeEventListener("pointercancel", onUp);
+      track.style.height = "";
+    };
+  }, []);
+
+  return (
+    <div ref={trackRef} className="lg:hidden">
+      <div ref={stageRef} className="sticky top-16 flex min-h-[calc(100svh-4rem)] flex-col justify-center pt-6">
+        <ul
+          ref={listRef}
+          aria-label="Our chefs"
+          className="-mx-5 flex touch-pan-y gap-4 overflow-x-hidden px-5 pb-3 sm:-mx-8 sm:px-8"
+        >
+          {children}
+        </ul>
+        <p className="mt-1 text-center text-xs tracking-[0.2em] text-cream/60 uppercase">Swipe to meet the team →</p>
+      </div>
+    </div>
+  );
+}
+
+/** "Meet the Chefs": sticky photo card + scrolling profiles on desktop, sticky swipe cards on mobile. */
 export function Chefs() {
   const [active, setActive] = useState(0);
   const profileRefs = useRef<(HTMLElement | null)[]>([]);
@@ -183,17 +268,14 @@ export function Chefs() {
           </div>
         </div>
 
-        {/* ---------- MOBILE: swipeable chef cards ---------- */}
-        <ul
-          aria-label="Our chefs"
-          className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:hidden [&::-webkit-scrollbar]:hidden"
-        >
+        {/* ---------- MOBILE: screen sticks, cards move left ---------- */}
+        <StickySwipe>
           {chefs.map((c) => (
             <li
               key={c.id}
-              className="w-[82%] shrink-0 snap-start overflow-hidden rounded-md border border-copper/30 bg-teal-dark sm:w-[60%]"
+              className="w-[82%] shrink-0 overflow-hidden rounded-md border border-copper/30 bg-teal-dark sm:w-[60%]"
             >
-              <div className="relative aspect-[4/5]">
+              <div className="relative h-[clamp(11rem,100svh-28rem,28rem)]">
                 <ChefPhoto src={c.image} name={c.name} sizes="(min-width: 640px) 60vw, 82vw" alt={c.name} />
               </div>
               <div className="p-5">
@@ -205,10 +287,7 @@ export function Chefs() {
               </div>
             </li>
           ))}
-        </ul>
-        <p className="mt-3 text-center text-xs tracking-[0.2em] text-cream/60 uppercase lg:hidden">
-          Swipe to meet the team →
-        </p>
+        </StickySwipe>
 
         {/* Discover more */}
         <div className="mt-8 text-center lg:mt-4 lg:text-left">
