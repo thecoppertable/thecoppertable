@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AutoCarousel } from "@/components/ui/AutoCarousel";
+import type { CSSProperties } from "react";
 import { ArrowRightIcon, PinIcon } from "@/components/ui/Icons";
 import { getBranches } from "@/sanity/queries";
 
@@ -41,6 +41,15 @@ function Waves({ className = "" }: { className?: string }) {
   );
 }
 
+/* ------------------------------------------------------------------
+   PHONE STACK: the section sticks under the header while you swipe up,
+   and each card slides up over the one before. Pure CSS, no script.
+   --stage = screen height under the header, --head = room for the title,
+   --strip = how much of each earlier card stays visible.
+------------------------------------------------------------------- */
+const stage =
+  "[--stage:calc(100svh-4rem)] [--head:7.75rem] [--strip:2.75rem] max-sm:[&_.stick]:sticky max-sm:[&_.stick]:top-16 max-sm:[&_.stick]:h-(--stage)";
+
 /** "Our Locations": photo cards for each branch (managed in Sanity). Use headingLevel="h1" on the Locations page. */
 export async function Locations({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }) {
   const Heading = headingLevel;
@@ -53,11 +62,11 @@ export async function Locations({ headingLevel = "h2" }: { headingLevel?: "h1" |
     <section
       id="locations"
       aria-labelledby="locations-title"
-      className="relative scroll-mt-16 overflow-hidden bg-white py-12 sm:py-16 lg:scroll-mt-20"
+      className={`relative scroll-mt-16 bg-white sm:overflow-hidden sm:py-16 lg:scroll-mt-20 ${stage}`}
     >
       <div className="container-site relative">
         {/* Heading */}
-        <div className="mb-8 text-center sm:mb-12">
+        <div className="stick text-center max-sm:pt-9 sm:mb-12">
           <Heading
             id="locations-title"
             className="eyebrow-lines font-display text-2xl tracking-[0.25em] text-teal uppercase sm:text-3xl"
@@ -67,29 +76,34 @@ export async function Locations({ headingLevel = "h2" }: { headingLevel?: "h1" |
           <Ornament className="mt-3" />
         </div>
 
-        {/* Branch cards: auto-sliding row on phones, grid on tablet/desktop */}
-        <AutoCarousel
-          label="Our branches"
-          className="-mx-5 flex max-w-5xl snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] sm:mx-auto sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden"
+        {/* Branch cards: sticky stack on phones, grid on tablet/desktop */}
+        <ul
+          aria-label="Our branches"
+          style={{ "--count": branches.length } as CSSProperties}
+          className="max-w-5xl max-sm:pointer-events-none max-sm:relative max-sm:mt-[calc(var(--stage)*-0.6)] max-sm:after:block max-sm:after:h-[calc(var(--stage)*0.2)] sm:mx-auto sm:grid sm:grid-cols-2 sm:gap-5 lg:grid-cols-3"
         >
-          {branches.map((b) => {
+          {branches.map((b, i) => {
             const place = [b.venue, b.area].filter(Boolean).join(", ");
             return (
-              <li key={b.slug} className="w-[60%] shrink-0 snap-start sm:w-auto">
+              <li
+                key={b.slug}
+                style={{ "--i": i } as CSSProperties}
+                className="stick max-sm:pt-[calc(var(--head)+var(--i)*var(--strip))] max-sm:not-first:mt-[calc(var(--stage)*0.05)]"
+              >
                 {/* The whole card is one link; presses in slightly when tapped */}
                 <Link
                   href={`/locations/${b.slug}`}
                   aria-label={`View the ${b.emirate} branch${place ? `, ${place}` : ""}`}
-                  className="group relative block overflow-hidden rounded-xl border border-copper/40 bg-teal shadow-[0_14px_28px_-16px_rgba(40,30,10,0.6)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_26px_44px_-18px_rgba(40,30,10,0.7)] focus-visible:ring-2 focus-visible:ring-copper focus-visible:outline-none active:translate-y-0 active:scale-[0.98] sm:rounded-2xl"
+                  className="group pointer-events-auto relative block overflow-hidden rounded-xl border border-copper/40 bg-teal shadow-[0_14px_28px_-16px_rgba(40,30,10,0.6)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_26px_44px_-18px_rgba(40,30,10,0.7)] focus-visible:ring-2 focus-visible:ring-copper focus-visible:outline-none active:translate-y-0 active:scale-[0.98] sm:rounded-2xl"
                 >
-                  <div className="relative aspect-[4/5]">
+                  <div className="relative max-sm:h-[calc(var(--stage)-var(--head)-(var(--count)-1)*var(--strip)-1.25rem)] sm:aspect-[4/5]">
                     {/* Photo (natural colours; only the bottom gets a soft fade) */}
                     {b.image && (
                       <Image
                         src={b.image}
                         alt=""
                         fill
-                        sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 65vw"
+                        sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
                         className="object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                     )}
@@ -134,12 +148,7 @@ export async function Locations({ headingLevel = "h2" }: { headingLevel?: "h1" |
               </li>
             );
           })}
-        </AutoCarousel>
-
-        {/* Swipe hint (phones only) */}
-        <p className="mt-3 text-center text-xs tracking-[0.25em] text-teal uppercase sm:hidden">
-          Swipe to see all branches →
-        </p>
+        </ul>
       </div>
     </section>
   );
