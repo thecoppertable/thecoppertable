@@ -10,7 +10,7 @@ export const site = {
   description:
     "The Copper Table Bistro brings the charm of a French-Italian bistro to the UAE. Explore the menu, find your nearest branch and reserve a table.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  phone: "+971 50 123 4567",
+  phone: "+971 50 196 8092",
   email: "hello@thecoppertablebistro.com",
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
   currency: "AED",
@@ -53,6 +53,11 @@ export type Branch = {
 export const branches: Branch[] = [
   {
     slug: "sharjah",
+    phone: "+971 50 196 8092",
+    hours: [
+      { days: "Mon – Thu", time: "10 AM – 11 PM" },
+      { days: "Fri – Sun", time: "10 AM – 12 AM" },
+    ],
     emirate: "Sharjah",
     venue: "City Centre Al Zahia",
     area: "Sharjah",
@@ -61,6 +66,11 @@ export const branches: Branch[] = [
   },
   {
     slug: "umm-al-quwain",
+    phone: "+971 6 531 3811",
+    hours: [
+      { days: "Mon – Thu", time: "9:30 AM – 11 PM" },
+      { days: "Fri – Sun", time: "9:30 AM – 11:30 PM" },
+    ],
     emirate: "Umm Al Quwain",
     venue: "Mall of UAQ",
     area: "Umm Al Quwain",
