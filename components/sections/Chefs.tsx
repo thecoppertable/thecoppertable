@@ -9,12 +9,12 @@ import { cn } from "@/lib/utils";
 /* PLACEHOLDER TEAM: replace names, text and photos with your real chefs. Moves to the CMS later. */
 const chefs = [
   {
-    id: "marco",
-    name: "Chef Marco Bianchi",
-    role: "Executive Chef",
-    bio: "With over 15 years of experience in renowned kitchens across Europe, Chef Marco brings a refined touch to every dish at The Copper Table.",
-    philosophy: "Simple ingredients. Extraordinary flavour.",
-    image: "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=1000&q=80",
+    id: "preetham",
+    name: "Preetham",
+    role: "Kitchen In-Charge",
+    bio: "Preetham runs the kitchen at The Copper Table Bistro and looks after every dish that leaves it.",
+    philosophy: "",
+    image: "/chefs/preetham.jpg",
   },
   {
     id: "daniel",
@@ -56,7 +56,7 @@ function ChefPhoto({ src, name, sizes, alt = "" }: { src: string; name: string; 
       </div>
     );
   }
-  return <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" onError={() => setFailed(true)} />;
+  return <Image src={src} alt={alt} fill sizes={sizes} className="object-contain object-top lg:object-cover" onError={() => setFailed(true)} />;
 }
 
 /* Mobile: how far you swipe up to move the cards (higher = slower) */
@@ -261,7 +261,7 @@ export function Chefs() {
                 <p className="mt-1 font-display text-xl text-copper-light italic">{c.role}</p>
                 <span aria-hidden="true" className="mt-4 block h-px w-28 bg-copper" />
                 <p className="mt-5 max-w-lg font-display text-lg leading-relaxed text-cream/90">{c.bio}</p>
-                <p className="mt-6 font-display text-xl text-copper-light italic">Culinary Philosophy</p>
+                <p className="mt-6 font-display text-xl text-copper-light italic">{c.philosophy && "Culinary Philosophy"}</p>
                 <p className="mt-1 font-display text-lg text-cream/90">{c.philosophy}</p>
               </article>
             ))}
@@ -273,9 +273,9 @@ export function Chefs() {
           {chefs.map((c) => (
             <li
               key={c.id}
-              className="w-[82%] shrink-0 overflow-hidden rounded-md border border-copper/30 bg-teal-dark sm:w-[60%]"
+              className="w-[82%] shrink-0 overflow-hidden rounded-md border border-copper/30 bg-teal-dark sm:w-[24rem]"
             >
-              <div className="relative h-[clamp(11rem,100svh-28rem,28rem)]">
+              <div className="relative h-[clamp(11rem,100svh-28rem,28rem)] bg-black">
                 <ChefPhoto src={c.image} name={c.name} sizes="(min-width: 640px) 60vw, 82vw" alt={c.name} />
               </div>
               <div className="p-5">
@@ -283,7 +283,7 @@ export function Chefs() {
                 <p className="font-display text-lg text-copper-light italic">{c.role}</p>
                 <span aria-hidden="true" className="mt-3 block h-px w-16 bg-copper" />
                 <p className="mt-3 font-display text-base leading-relaxed text-cream/90">{c.bio}</p>
-                <p className="mt-3 font-display text-base text-copper-light italic">“{c.philosophy}”</p>
+                <p className="mt-3 font-display text-base text-copper-light italic">{c.philosophy && `“${c.philosophy}”`}</p>
               </div>
             </li>
           ))}

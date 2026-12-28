@@ -22,31 +22,31 @@ const LEAN = 6;
 /* Short pause on the last item before the page carries on, in pixels */
 const END_PAUSE = 140;
 
-/* Temporary dishes and sample photos. These move to Sanity CMS later. */
+/* Photos are in public/dishes. The dishes move to Sanity CMS later. */
 const favourites = [
   {
-    slug: "truffle-mushroom-risotto",
-    name: "Truffle Mushroom Risotto",
-    blurb: "Rich, creamy and full of flavour.",
-    image: "https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=900&q=80",
+    slug: "burrata-schnitzel",
+    name: "Burrata Schnitzel",
+    blurb: "With creamy tomato sauce.",
+    image: "/dishes/burrata-schnitzel.jpg",
   },
   {
-    slug: "grilled-angus-steak",
-    name: "Grilled Angus Steak",
-    blurb: "A timeless classic.",
-    image: "https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=900&q=80",
+    slug: "mushroom-schnitzel",
+    name: "Chicken Schnitzel",
+    blurb: "With creamy mushroom sauce and salad.",
+    image: "/dishes/mushroom-schnitzel.jpg",
   },
   {
-    slug: "prawn-linguine",
-    name: "Prawn Linguine",
-    blurb: "A Mediterranean favourite.",
-    image: "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=900&q=80",
+    slug: "caesar-sandwich",
+    name: "Chicken Caesar Sandwich",
+    blurb: "Crispy chicken, Caesar style.",
+    image: "/dishes/caesar-sandwich.jpg",
   },
   {
-    slug: "chocolate-fondant",
-    name: "Chocolate Fondant",
-    blurb: "The perfect sweet ending.",
-    image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=900&q=80",
+    slug: "avocado-schnitzel",
+    name: "Crispy Schnitzel",
+    blurb: "With avocado and lime sauce.",
+    image: "/dishes/avocado-schnitzel.jpg",
   },
 ];
 

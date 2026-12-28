@@ -15,9 +15,7 @@ import { PauseIcon, PlayIcon } from "@/components/ui/Icons";
    NOTE: /images/hero-poster.jpg is not in /public yet — add one still frame.
 ------------------------------------------------------------------- */
 const HERO_VIDEOS = [
-  "https://assets.mixkit.co/videos/29928/29928-1080.mp4",
-  "https://assets.mixkit.co/videos/29928/29928-720.mp4",
-  "https://assets.mixkit.co/videos/29928/29928-360.mp4",
+  "/videos/hero-pasta.mp4",
 ];
 const HERO_POSTER = "/images/hero-poster.jpg";
 
@@ -27,24 +25,25 @@ const TAGLINE_2 = "Italian warmth";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-/** One word of the wordmark: letters rise out of a soft blur, one after another */
-function Word({ text, delay, reduce }: { text: string; delay: number; reduce: boolean | null }) {
-  return (
-    <span aria-hidden="true" className="inline-block whitespace-nowrap">
-      {Array.from(text).map((ch, i) => (
-        <motion.span
-          key={i}
-          className="inline-block"
-          initial={reduce ? false : { opacity: 0, y: "0.35em", filter: "blur(12px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: 1.1, delay: delay + i * 0.06, ease }}
-        >
-          {ch}
-        </motion.span>
-      ))}
-    </span>
-  );
+/* Opening: one copper light sweeps across and unveils all the text together, while it settles into place */
+const heroCss = `
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hero-unveil { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
+  @keyframes hero-settle { from { transform: scale(1.07); } to { transform: none; } }
+  @keyframes hero-line { from { transform: scaleX(0); } to { transform: none; } }
+  .hero-text {
+    mask: linear-gradient(105deg, #000 40%, transparent 60%) no-repeat 0 0 / 300% 100%;
+    animation: hero-unveil 3.6s cubic-bezier(0.4, 0, 0.3, 1) both, hero-settle 4.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero-line { animation: hero-line 2.6s cubic-bezier(0.16, 1, 0.3, 1) 1.4s both; }
 }
+.hero-shine {
+  opacity: 0;
+  mask: linear-gradient(105deg, transparent 38%, #000 50%, transparent 62%) no-repeat 100% 0 / 300% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-shine { opacity: 1; animation: hero-unveil 4.1s cubic-bezier(0.4, 0, 0.3, 1) 0.25s both; }
+}`;
 
 export function Hero() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -71,20 +70,11 @@ export function Hero() {
     }
   };
 
-  const fadeUp = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 16 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 1, delay, ease },
-        };
-
   return (
     <section
       id="hero"
       aria-labelledby="hero-title"
-      className="relative z-10 -mt-20 h-svh min-h-[600px] overflow-hidden bg-teal-dark lg:-mt-24"
+      className="relative z-10 -mt-[65px] h-svh min-h-[26rem] overflow-hidden bg-teal-dark lg:-mt-[81px]"
     >
       {/* Full-screen video */}
       <motion.video
@@ -97,7 +87,7 @@ export function Hero() {
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="auto"
         poster={HERO_POSTER}
         aria-hidden="true"
       >
@@ -113,37 +103,43 @@ export function Hero() {
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.45)_100%)]"
       />
 
-      {/* Name + tagline */}
-      <div className="relative flex h-full flex-col items-center justify-center px-5 pt-16 text-center [text-shadow:0_4px_30px_rgba(0,0,0,0.35)]">
+      {/* Name + tagline: all unveiled together */}
+      <style>{heroCss}</style>
+      <div className="hero-text relative flex h-full flex-col items-center justify-center px-5 pt-16 text-center [text-shadow:0_4px_30px_rgba(0,0,0,0.35)]">
         <h1 id="hero-title" aria-label="The Copper Table Bistro" className="font-display text-cream italic">
-          <motion.span
+          <span
             aria-hidden="true"
-            className="block text-2xl leading-none text-copper-light sm:text-4xl lg:text-5xl"
-            {...fadeUp(0.2)}
+            className="flex items-center justify-center gap-4 text-2xl leading-none text-copper-light sm:gap-6 sm:text-4xl lg:text-5xl"
           >
+            <span className="hero-line h-px w-14 origin-right bg-linear-to-l from-copper-light to-transparent sm:w-28 lg:w-44" />
             The
-          </motion.span>
-          <span className="mt-1 block text-[28vw] leading-[0.82] font-medium tracking-[-0.02em] sm:text-[15vw] sm:leading-[0.9] lg:text-[min(14.5vw,16rem)]">
-            <Word text="Copper" delay={0.35} reduce={reduce} />
-            <span className="block sm:hidden" />
-            <span className="hidden sm:inline"> </span>
-            <Word text="Table" delay={0.7} reduce={reduce} />
+            <span className="hero-line h-px w-14 origin-left bg-linear-to-r from-copper-light to-transparent sm:w-28 lg:w-44" />
+          </span>
+          <span aria-hidden="true" className="relative mt-1 block">
+            <span className="block text-[min(28vw,19svh)] leading-[0.82] font-medium tracking-[-0.02em] sm:text-[min(15vw,28svh)] sm:leading-[0.9] lg:text-[min(14.5vw,16rem,30svh)]">
+                Copper<span className="block sm:hidden" />
+                <span className="hidden sm:inline"> </span>Table
+            </span>
+            {/* Copper light passing over the letters */}
+            <span className="hero-shine absolute inset-0 text-copper-light [text-shadow:none]">
+              <span className="block text-[min(28vw,19svh)] leading-[0.82] font-medium tracking-[-0.02em] sm:text-[min(15vw,28svh)] sm:leading-[0.9] lg:text-[min(14.5vw,16rem,30svh)]">
+                Copper<span className="block sm:hidden" />
+                <span className="hidden sm:inline"> </span>Table
+              </span>
+            </span>
           </span>
         </h1>
 
-        <motion.p
-          className="mt-6 font-display text-xl leading-tight tracking-[0.08em] text-ivory uppercase sm:mt-8 sm:text-3xl lg:text-4xl"
-          {...fadeUp(1.2)}
-        >
+        <p className="mt-[min(1.5rem,3svh)] font-display text-xl leading-tight tracking-[0.08em] text-ivory uppercase sm:mt-[min(2rem,3.5svh)] sm:text-3xl lg:text-4xl">
           {TAGLINE_1}
           <span aria-hidden="true" className="mx-3 hidden text-copper-light sm:inline">
             •
           </span>
           <br className="sm:hidden" />
           {TAGLINE_2}
-        </motion.p>
+        </p>
 
-        <motion.div className="mt-9 flex flex-col items-center gap-5 sm:mt-12 sm:flex-row sm:gap-8" {...fadeUp(1.5)}>
+        <div className="mt-[min(2.25rem,4svh)] flex flex-col items-center gap-[min(1.25rem,2.5svh)] sm:mt-[min(3rem,5svh)] sm:flex-row sm:gap-8">
           <Link
             href="/reservation"
             className="inline-flex min-h-12 items-center justify-center rounded-full bg-ivory px-8 text-xs font-semibold tracking-[0.25em] text-charcoal uppercase shadow-lg transition-colors [text-shadow:none] hover:bg-copper-light sm:text-sm"
@@ -156,7 +152,7 @@ export function Hero() {
           >
             View menu
           </Link>
-        </motion.div>
+        </div>
       </div>
 
       {/* Pause / play: required for accessibility on moving backgrounds */}

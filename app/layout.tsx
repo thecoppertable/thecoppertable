@@ -5,6 +5,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { site } from "@/lib/utils";
+import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import "./globals.css";
 
 /* Main brand font: Troboso (tall, condensed, capitals only).
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${troboso.variable} ${cormorant.variable} ${inter.variable}`}>
       <body>
+        <SmoothScroll />
         <Header />
         <main id="main">{children}</main>
         <Footer />
